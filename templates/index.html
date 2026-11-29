@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA – AI Voice Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="orb-glow orb-blue"></div>
+        <div class="orb-glow orb-purple"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="app-shell">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar glass-panel" aria-label="NOVA Controls and Quick Commands">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo" aria-hidden="true">
+                        <span class="brand-ring"></span>
+                        <span class="brand-core"></span>
+                    </div>
+                    <div>
+                        <h1>NOVA</h1>
+                        <p class="brand-subtitle">AI Voice Assistant</p>
+                    </div>
+                </div>
+                <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Voice Core Panel -->
+            <section class="voice-core-card">
+                <div class="voice-core-top">
+                    <span class="section-label">Voice Core</span>
+                    <span id="sidebar-status-badge" class="status-pill status-idle">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Idle</span>
+                    </span>
+                </div>
+
+                <div class="mic-stage">
+                    <div id="mic-rings" class="mic-rings" aria-hidden="true">
+                        <span class="pulse-ring ring-1"></span>
+                        <span class="pulse-ring ring-2"></span>
+                        <span class="pulse-ring ring-3"></span>
+                    </div>
+                    <button id="mic-btn" class="mic-btn" type="button" aria-label="Start voice listening" aria-pressed="false">
+                        <svg class="mic-icon" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="22"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <p id="mic-hint" class="mic-hint">Tap the microphone or type below</p>
+
+                <div class="waveform-wrap">
+                    <canvas id="waveform-canvas" width="260" height="54" aria-label="Audio waveform visualizer"></canvas>
+                </div>
+            </section>
+
+            <!-- Voice Output Controls -->
+            <section class="control-card">
+                <div class="control-header">
+                    <span class="section-label">Speech Output</span>
+                </div>
+                <div class="voice-btn-row">
+                    <button id="mute-btn" class="ctrl-btn" type="button" aria-pressed="false">
+                        <svg id="mute-icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                        <svg id="mute-icon-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <line x1="23" y1="9" x2="17" y2="15"/>
+                            <line x1="17" y1="9" x2="23" y2="15"/>
+                        </svg>
+                        <span id="mute-label">Voice On</span>
+                    </button>
+
+                    <button id="stop-speak-btn" class="ctrl-btn ctrl-danger" type="button" disabled>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                            <rect x="6" y="6" width="12" height="12" rx="2"/>
+                        </svg>
+                        <span>Stop</span>
+                    </button>
+                </div>
+
+                <label class="select-label" for="voice-select">System Voice</label>
+                <select id="voice-select" class="voice-select" aria-label="Select system voice">
+                    <option value="">Default System Voice</option>
+                </select>
+            </section>
+
+            <!-- Quick Commands -->
+            <section class="control-card">
+                <div class="control-header">
+                    <span class="section-label">Quick Commands</span>
+                </div>
+                <div class="chip-grid">
+                    <button class="cmd-chip" type="button" data-command="What is the current time?">Current Time</button>
+                    <button class="cmd-chip" type="button" data-command="What is today's date?">Today's Date</button>
+                    <button class="cmd-chip" type="button" data-command="Calculate 25 * 14 + 50">Calculate</button>
+                    <button class="cmd-chip" type="button" data-command="Tell me a joke">Tell a Joke</button>
+                    <button class="cmd-chip" type="button" data-command="Introduce yourself">Introduce NOVA</button>
+                    <button class="cmd-chip" type="button" data-command="Open YouTube">Open YouTube</button>
+                    <button class="cmd-chip" type="button" data-command="Search artificial intelligence on Google">Google Search</button>
+                </div>
+            </section>
+
+            <!-- System & History Footer -->
+            <section class="sidebar-footer">
+                <div class="service-pills" aria-label="Backend service status">
+                    <span id="gemini-pill" class="service-pill">Gemini: Checking...</span>
+                </div>
+                <button id="clear-history-btn" class="clear-btn" type="button">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6M14 11v6"/>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                    <span>Clear Chat History</span>
+                </button>
+            </section>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-panel glass-panel">
+            <!-- Top Header -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Open controls menu">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h2 class="topbar-title">NOVA Neural Console</h2>
+                        <p class="topbar-sub">
+                            <span id="history-count">0 messages</span> stored in <span id="storage-engine-label">database</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <span id="header-status-badge" class="status-pill status-idle" aria-live="polite">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Idle</span>
+                    </span>
+
+                    <button id="theme-toggle-btn" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+                        <svg id="theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Stream -->
+            <section id="chat-stream" class="chat-stream" aria-live="polite">
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-orb" aria-hidden="true"></div>
+                    <h3>Welcome to NOVA</h3>
+                    <p>
+                        Click the animated microphone to speak, or type a message below.
+                        Ask general questions, run calculations, or launch quick tasks.
+                    </p>
+                    <div class="empty-suggestions">
+                        <button class="suggestion-pill" type="button" data-command="Introduce yourself">"Introduce yourself"</button>
+                        <button class="suggestion-pill" type="button" data-command="What is the current time?">"What is the current time?"</button>
+                        <button class="suggestion-pill" type="button" data-command="Calculate sqrt(144) + 18">"Calculate sqrt(144) + 18"</button>
+                    </div>
+                </div>
+                <div id="chat-messages" class="chat-messages"></div>
+            </section>
+
+            <!-- Live Speech Transcript Preview -->
+            <div id="interim-banner" class="interim-banner hidden" role="status">
+                <span class="interim-dot"></span>
+                <span id="interim-text">Listening...</span>
+            </div>
+
+            <!-- Composer -->
+            <footer class="composer-wrap">
+                <form id="chat-form" class="composer-form" autocomplete="off">
+                    <button id="mobile-mic-btn" class="composer-mic-btn mobile-only" type="button" aria-label="Toggle voice input">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="22"/>
+                        </svg>
+                    </button>
+                    <textarea
+                        id="message-input"
+                        class="message-input"
+                        rows="1"
+                        maxlength="2000"
+                        placeholder="Ask NOVA anything or give a voice command..."
+                        aria-label="Message input"
+                    ></textarea>
+                    <button id="send-btn" class="send-btn" type="submit" aria-label="Send message">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <!-- External Link Confirmation Modal -->
+    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card glass-panel">
+            <div class="modal-badge">External Navigation Guard</div>
+            <h3 id="modal-title">Open External Website?</h3>
+            <p id="modal-description" class="modal-desc">
+                NOVA is asking your permission before opening an external link in a new browser tab.
+            </p>
+            <div id="modal-url-box" class="modal-url-box"></div>
+            <div class="modal-actions">
+                <button id="modal-cancel-btn" class="ctrl-btn" type="button">Cancel</button>
+                <button id="modal-confirm-btn" class="primary-btn" type="button">Allow &amp; Open</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear History Confirmation Modal -->
+    <div id="clear-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+        <div class="modal-card glass-panel">
+            <div class="modal-badge modal-badge-danger">Database Action</div>
+            <h3 id="clear-modal-title">Clear Conversation History?</h3>
+            <p class="modal-desc">
+                This will permanently delete all saved messages from your active conversation session.
+            </p>
+            <div class="modal-actions">
+                <button id="clear-cancel-btn" class="ctrl-btn" type="button">Keep History</button>
+                <button id="clear-confirm-btn" class="danger-btn" type="button">Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
