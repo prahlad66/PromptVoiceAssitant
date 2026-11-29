@@ -304,8 +304,9 @@ def test_session_isolation_and_database_persistence(client):
     assert len(hist_b_after) == 2
 
 
-def test_database_module_direct(tmp_path: Path):
+def test_database_module_direct(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Directly test database module functions."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     db_file = str(tmp_path / "unit_test.db")
     database.init_db(db_path=db_file)
 
